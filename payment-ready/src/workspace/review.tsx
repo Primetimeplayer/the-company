@@ -20,7 +20,9 @@ export function Report({
   review,
   busy,
   save,
+  demoFile,
 }: {
+  demoFile?: (id: string) => Promise<Blob | undefined>;
   pack: Pack;
   review: Review;
   busy: boolean;
@@ -28,7 +30,9 @@ export function Report({
 }) {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState(false);
+  const [filter, setFilter] = useState(
+    Boolean(demoFile && review.passed === review.checks.length),
+  );
   const [reviewer, setReviewer] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const outstanding = review.checks.filter((row) => row.status !== "pass");
@@ -39,9 +43,14 @@ export function Report({
     try {
       const { buildPdf, buildZip } = await import("./export");
       const bytes = zip
-        ? await buildZip(pack, review, (id) => getFile(pack.id, id))
+        ? await buildZip(
+            pack,
+            review,
+            demoFile ?? ((id) => getFile(pack.id, id)),
+          )
         : await buildPdf(pack, review);
       if (
+        !demoFile &&
         !(await listPacks()).some(
           (row) => row.id === pack.id && row.revision === pack.revision,
         )
@@ -87,6 +96,11 @@ export function Report({
               {review.passed} of {review.checks.length} passed
             </strong>
           </div>
+          {demoFile && (
+            <p className="mt-2 text-sm min-[901px]:hidden">
+              Net claim <strong>{formatGBP(review.duePence)}</strong>
+            </p>
+          )}
           <div className="ws-meter">
             <div
               style={{
@@ -94,21 +108,27 @@ export function Report({
               }}
             />
           </div>
-          {outstanding.length > 0 && (
-            <label className="ws-choice mb-5">
+          {(outstanding.length > 0 || demoFile) && (
+            <label className="ws-choice">
               <input
                 type="checkbox"
-                checked={filter}
-                onChange={(event) => setFilter(event.target.checked)}
+                checked={outstanding.length ? filter : !filter}
+                onChange={(event) =>
+                  setFilter(
+                    outstanding.length
+                      ? event.target.checked
+                      : !event.target.checked,
+                  )
+                }
               />
-              Show only items to review ({outstanding.length})
+              {outstanding.length
+                ? `Show only items to review (${outstanding.length})`
+                : "Show all passed checks"}
             </label>
           )}
           {[
             ...outstanding,
-            ...(filter && outstanding.length
-              ? []
-              : review.checks.filter((r) => r.status === "pass")),
+            ...(filter ? [] : review.checks.filter((r) => r.status === "pass")),
           ].map((row) => (
             <div className="ws-check" key={row.id}>
               {row.status === "pass" ? (
@@ -120,7 +140,13 @@ export function Report({
               )}
               <div>
                 <h3>{row.title}</h3>
-                <p>{row.message}</p>
+                <p>
+                  {demoFile &&
+                  row.id === "requirement:delivery" &&
+                  !row.documentId
+                    ? "Northgate needs a signed receipt for 12 emergency light fittings on level 3. Attach delivery note DN-2841 before approval."
+                    : row.message}
+                </p>
                 {row.status !== "pass" && (
                   <a
                     className="ws-link"
@@ -134,7 +160,11 @@ export function Report({
                   >
                     {row.target === "project"
                       ? "Edit project"
-                      : "Review evidence"}
+                      : demoFile &&
+                          row.id === "requirement:delivery" &&
+                          !row.documentId
+                        ? "Add delivery note"
+                        : "Review evidence"}
                   </a>
                 )}
               </div>
@@ -155,7 +185,9 @@ export function Report({
           {approved && (
             <p className="ws-info">
               Approved by {pack.approvedBy} on {timeLabel(pack.approvedAt!)}.
-              Download and submit through your client’s usual channel.
+              {demoFile
+                ? "Download the fictional pack to see what the client would receive."
+                : "Download and submit through your client’s usual channel."}
             </p>
           )}
           {review.ready && !approved && (
@@ -284,9 +316,15 @@ export function Report({
             deadlines against your contract.
           </p>
         </section>
-        <a className="ws-btn secondary" href={"#" + pack.id + "/next"}>
-          Start next application
-        </a>
+        {demoFile ? (
+          <a className="ws-btn secondary" href="/app/#new">
+            Start your own pack
+          </a>
+        ) : (
+          <a className="ws-btn secondary" href={"#" + pack.id + "/next"}>
+            Start next application
+          </a>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,4 @@
 import { addMonthsISO } from "@/lib/dates";
-import { extractEvidence } from "./extract";
 import type { Evidence, Pack, Requirement } from "./types";
 
 export function reopen(pack: Pack): Pack {
@@ -56,55 +55,72 @@ export function recordFeedback(
   };
 }
 
-// A fully editable example uses the same file reader and storage as a real pack.
-export async function exampleProject() {
+// The demo lives in memory, separate from the user's saved packs.
+export const deliveryFile = "DN-2841-delivery-note.pdf";
+export async function readDemoFile(name: string) {
+  const response = await fetch("/demo/" + name);
+  const file = await response.blob();
+  if (!response.ok || (await file.slice(0, 5).text()) !== "%PDF-")
+    throw new Error("Could not load the sample PDF. Refresh to try again.");
+  return file.slice(0, file.size, "application/pdf");
+}
+export async function exampleProject(read = readDemoFile) {
   const files: Record<string, Blob> = {};
-  const requirements: Requirement[] = [];
-  const documents: Evidence[] = [];
-  for (const [type, text] of [
-    ["Contract", "Original contract value £100,000.00"],
-    ["Valuation", "Cumulative gross £80,000.00"],
-  ] as const) {
-    const id = crypto.randomUUID();
-    const requirementId = crypto.randomUUID();
-    const file = new File(
-      [
-        type,
-        "\nWestfield House (fictional)\nProject reference WH-04\n",
-        text,
-        "\nPayment Ready example only",
-      ],
-      type + ".txt",
-      { type: "text/plain" },
-    );
-    files[id] = file;
-    const extraction = await extractEvidence(file);
-    requirements.push({
-      id: requirementId,
-      type,
-      label: type,
+  const requirements: Requirement[] = [
+    {
+      id: "contract",
+      type: "Contract",
+      label: "Signed subcontract",
       needsExpiry: false,
-    });
-    documents.push({
-      id,
-      requirementId,
-      type,
-      name: file.name,
-      size: file.size,
-      mime: file.type,
-      extraction,
-      amountPence: extraction.amount,
-      reference: extraction.reference,
-      verified: false,
-    });
-  }
+    },
+    {
+      id: "variation",
+      type: "Variation",
+      label: "Approved variation order",
+      needsExpiry: false,
+    },
+    {
+      id: "hours",
+      type: "Timesheet",
+      label: "Weekly timesheet",
+      needsExpiry: false,
+    },
+    {
+      id: "delivery",
+      type: "Delivery note",
+      label: "Signed delivery note",
+      needsExpiry: false,
+    },
+  ];
+  const documents: Evidence[] = await Promise.all(
+    [
+      ["WH-04-subcontract.pdf", 10000000],
+      ["VO-017-lighting.pdf", 240000],
+      ["TS-0320-timesheet.pdf", 192000],
+    ].map(async ([name, amount], i) => {
+      const { id, type } = requirements[i];
+      const blob = await read(String(name));
+      files[id] = blob;
+      return {
+        id,
+        type,
+        name: String(name),
+        size: blob.size,
+        mime: "application/pdf",
+        verified: true,
+        reference: "WH-04",
+        amountPence: Number(amount),
+        requirementId: id,
+      };
+    }),
+  );
   const pack: Pack = {
-    id: crypto.randomUUID(),
-    revision: 0,
-    name: "Westfield House (example)",
+    id: "demo",
+    revision: 1,
+    name: "Westfield House",
     reference: "WH-04",
-    client: "Beacon Build (example)",
-    company: "Hill Electrical (example)",
+    client: "Northgate Build Ltd",
+    company: "Brightline Electrical Ltd",
     number: 4,
     periodEnd: "2026-03-20",
     submissionDate: "2026-03-23",
@@ -115,15 +131,33 @@ export async function exampleProject() {
       finalPaymentDaysAfterDueDate: 28,
       payLessNoticeDaysBeforeFinal: 7,
     },
-    contractPence: 10_000_000,
-    workPence: 8_000_000,
-    previousPence: 5_500_000,
+    contractPence: 10000000,
+    workPence: 7760000,
+    previousPence: 5500000,
     retentionPercent: 5,
-    variations: [],
+    claimedPence: 2100000,
+    variations: [
+      {
+        id: "vo17",
+        label: "VO-017 · Level 3 emergency lighting",
+        amountPence: 240000,
+        approved: true,
+        signed: true,
+      },
+    ],
     requirements,
     documents,
     feedback: [],
-    history: [],
+    history: [
+      {
+        date: "2026-03-23T09:30:00Z",
+        action: "J. Patel reviewed the contract, variation and timesheet",
+      },
+      {
+        date: "2026-03-23T09:15:00Z",
+        action: "Created application 04 for the electrical fit-out",
+      },
+    ],
   };
   return { pack, files };
 }

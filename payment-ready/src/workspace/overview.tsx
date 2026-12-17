@@ -16,7 +16,7 @@ import type { Pack, Review } from "./types";
 type Props = {
   packs: Pack[];
   busy: boolean;
-  onExample: () => void;
+
   onDelete: (pack: Pack) => Promise<void>;
 };
 
@@ -37,7 +37,7 @@ export function PackStatus({ pack, review }: { pack: Pack; review: Review }) {
   );
 }
 
-export function Overview({ packs, busy, onExample, onDelete }: Props) {
+export function Overview({ packs, busy, onDelete }: Props) {
   const [query, setQuery] = useState("");
   const [removeId, setRemoveId] = useState<string>();
   const visible = packs.filter((pack) =>
@@ -70,22 +70,18 @@ export function Overview({ packs, busy, onExample, onDelete }: Props) {
           <h2>Prepare your first application</h2>
           <p>
             Start with your contract figures and the evidence your client needs.
-            Or try a fictional project with two files ready to review.
+            Or try the Westfield House electrical fit-out and find the missing
+            delivery note.
           </p>
           <div className="ws-controls">
             <a className="ws-btn" href="#new">
               <Plus />
               New project
             </a>
-            <button
-              type="button"
-              className="ws-btn secondary"
-              onClick={onExample}
-              disabled={busy}
-            >
+            <a className="ws-btn secondary" href="/">
               <FileText />
-              Load example pack
-            </button>
+              Try live demo
+            </a>
           </div>
         </section>
       ) : (
@@ -180,12 +176,9 @@ export function Overview({ packs, busy, onExample, onDelete }: Props) {
             })}
           </div>
           <div className="ws-row mt-5">
-            <a className="ws-link" href="/sample/">
-              View sample report
+            <a className="ws-link" href="/">
+              Try the Westfield House demo
             </a>
-            <button className="ws-link" onClick={onExample} disabled={busy}>
-              Load example pack
-            </button>
           </div>
         </>
       )}

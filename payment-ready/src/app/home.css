@@ -79,12 +79,12 @@
   padding: 10px 19px;
   font-size: 0.9375rem;
 }
-.home-btn.outline {
+.home-btn.alternate {
   color: #142039;
   border-color: #cdd5e0;
   background: #ffffffec;
 }
-.home-btn.outline:hover {
+.home-btn.alternate:hover {
   border-color: #9daccc;
   background: white;
 }
@@ -167,7 +167,7 @@
 .hero h1 {
   font-size: clamp(3.7rem, 5.25vw, 5.45rem);
   line-height: 1.035;
-  letter-spacing: -0.068em;
+  letter-spacing: -0.059em;
   font-weight: 730;
   margin: 23px 0 23px;
   color: #0b1930;
@@ -235,7 +235,7 @@
 .score-gauge {
   display: grid;
   place-items: center;
-  background: conic-gradient(var(--blue) 80%, #e6ecfc 0);
+  background: conic-gradient(var(--blue) 87.5%, #e6ecfc 0);
   height: 57px;
   width: 57px;
   border-radius: 50%;

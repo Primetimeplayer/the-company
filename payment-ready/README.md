@@ -16,10 +16,19 @@ Open http://localhost:3000. Use `npm run build` and `npm start` for the Next.js 
 
 ## Try the product
 
-- **Home** at `/` includes a walkthrough, proposed subscription prices and the existing Calendly booking link. No payment is taken.
-- **Workspace** at `/app/` creates and saves real applications. Load the editable Westfield House example to inspect two original text files. Check each file against the suggested values, select the confirmation box and save details for each file. The report should calculate £21,000 from £80,000 gross, £4,000 retention and £55,000 previously certified net. Enter a reviewer, confirm, approve and download the ZIP.
-- **Sample report** at `/sample/` preserves the detailed fixture-based Riverside Apartments demonstration. This illustrates granular line-item, date and compliance checks against fictional records. The live workspace works with cumulative totals and an editable evidence checklist.
+- **Product overview** at `/about/` includes a walkthrough, proposed subscription prices and the existing Calendly booking link. No payment is taken.
+- **Live demo** at `/` and `/sample/` opens Brightline Electrical Ltd’s fourth application for Westfield House, Birmingham. The fictional starter is cached in its own IndexedDB database. Use **Try uploading my own files** to check local files with the sample. Demo edits and added files stay in memory. Refresh or choose **Reset demo** to start again. Your saved packs are separate.
+- **Workspace** at `/app/` creates and saves your own applications in the browser.
 - **Feedback and activity** records client corrections. Add a requirement to include it in this and the next application for that project. Starting the next period carries forward contract details, variations and requirements. Confirm the new dates, figures, variation approvals and evidence afresh.
+
+## Run the Westfield House demo
+
+1. Open the live demo. Seven of eight checks pass. The £100,000 subcontract, approved £2,400 emergency lighting variation and 48-hour timesheet are already reviewed. Northgate Build Ltd still needs a signed delivery note.
+2. Select **Add delivery note** and **Add sample delivery note**. View DN-2841, confirm the details for the 12 fittings and select **Save details**.
+3. Select **Review checks**. All eight checks should pass. The £77,600 of base work and the variation give £80,000 gross. Deduct £4,000 retention and £55,000 previously certified to reach £21,000 net.
+4. Enter a reviewer name, confirm and select **Approve pack**. Download the ZIP to show the application and four original PDFs. No submission takes place.
+
+Run `node scripts/demo-files.mjs` to regenerate the fictional evidence in `public/demo/`.
 
 ## Calculation and review
 
@@ -37,4 +46,4 @@ The optional environment variables `DEMO_USER` and `DEMO_PASSWORD` activate the 
 
 ## Verification
 
-Vitest covers the existing sample engine, project forms, calculations, file parsing, review, local persistence, concurrent edits, client feedback, approval and PDF/ZIP contents. The synthetic lifecycle test exercises the complete storage and export path with two original files.
+Vitest covers the existing sample engine, project forms, calculations, file parsing, review, local persistence, concurrent edits, client feedback, approval and PDF/ZIP contents. The synthetic lifecycle test exercises the complete storage and export path with all four demo PDFs.

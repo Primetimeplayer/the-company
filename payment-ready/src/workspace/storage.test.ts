@@ -1,7 +1,13 @@
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sampleProject } from "@/fixtures/sample-project";
-import { deletePack, getFile, listPacks, savePack } from "./storage";
+import {
+  demoSnapshot,
+  deletePack,
+  getFile,
+  listPacks,
+  savePack,
+} from "./storage";
 import type { Evidence, Pack } from "./types";
 
 const draft: Pack = {
@@ -44,6 +50,26 @@ describe("browser workspace", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it("restores only the pristine demo, independently of personal packs", async () => {
+    const create = vi.fn(async () => ({
+      pack: { ...draft, id: "demo" },
+      files: { doc: file },
+    }));
+    const first = await demoSnapshot(create);
+    first.pack.name = "Temporary edit";
+    const original = await demoSnapshot(create);
+    expect(original.pack.name).toBe(draft.name);
+    expect(await original.files.doc.text()).toBe("One");
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(await listPacks()).toEqual([]);
+  });
+
+  it("still opens the demo without browser storage", async () => {
+    vi.stubGlobal("indexedDB", undefined);
+    const starter = { pack: draft, files: {} };
+    expect(await demoSnapshot(async () => starter)).toEqual(starter);
   });
 
   it("persists packs in last-edited order with dated history from committed changes", async () => {

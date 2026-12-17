@@ -92,9 +92,14 @@ export async function buildPdf(
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const approved = isApproved(pack, review);
-  const status = approved
-    ? "APPROVED FOR SUBMISSION"
-    : "DRAFT   /   FOR REVIEW";
+  const status =
+    pack.id === "demo"
+      ? approved
+        ? "DEMO   /   APPROVED EXAMPLE"
+        : "DEMO   /   DRAFT"
+      : approved
+        ? "APPROVED FOR SUBMISSION"
+        : "DRAFT   /   FOR REVIEW";
   const number = `No. ${String(pack.number).padStart(2, "0")}`;
   pdf.setTitle(`Payment application ${number} - ${pack.name}`);
   pdf.setAuthor(pack.company);
@@ -304,7 +309,11 @@ export async function buildPdf(
   );
   line(696);
   text(
-    approved ? "Approved for submission" : "Human approval required",
+    approved
+      ? pack.id === "demo"
+        ? "Fictional approval"
+        : "Approved for submission"
+      : "Human approval required",
     left,
     721,
     12,
@@ -400,7 +409,7 @@ export async function buildPdf(
         line(y);
       }
     }
-    y += 34;
+    y += 30;
   }
 
   appendix();
@@ -461,7 +470,7 @@ export async function buildPdf(
         check.status === "pass" ? green : amber,
       ];
     }),
-    { split: 174, keepAfter: 108 },
+    { split: 174, keepAfter: 104 },
   );
   if (y + 74 > 765) appendix();
   text("Before sending", left, y, 14, bold);

@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   Trash2,
 } from "lucide-react";
+import { readDemoFile, deliveryFile } from "./application";
 import { formatGBP } from "@/domain/money";
 import { formatDate } from "@/lib/dates";
 import { extractEvidence } from "./extract";
@@ -112,8 +113,10 @@ export function EvidencePanel({
   getFile,
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const ownFiles = pack.id === "demo" && initialDocumentId === "upload";
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [loadingNote, setLoadingNote] = useState(false);
   const [status, setStatus] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | undefined>(
@@ -123,7 +126,7 @@ export function EvidencePanel({
       pack.documents[0]?.id,
   );
   const used = pack.documents.reduce((total, doc) => total + doc.size, 0);
-  const locked = busy || processing;
+  const locked = busy || processing || loadingNote;
   const hint = useId();
 
   async function attach(files: File[]) {
@@ -185,6 +188,40 @@ export function EvidencePanel({
 
   return (
     <div className={styles.panel}>
+      {pack.id === "demo" &&
+        !ownFiles &&
+        !pack.documents.some((d) => d.type === "Delivery note") && (
+          <section className="demo-help">
+            <div>
+              <h2>Signed delivery note missing</h2>
+              <p>
+                Use the sample receipt for 12 emergency lights. Check the file,
+                tick the confirmation and save its details.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="ws-btn"
+              disabled={locked}
+              onClick={async () => {
+                try {
+                  setLoadingNote(true);
+                  const blob = await readDemoFile(deliveryFile);
+                  await attach([
+                    new File([blob], deliveryFile, { type: "application/pdf" }),
+                  ]);
+                } catch (e) {
+                  setErrors([message(e)]);
+                } finally {
+                  setLoadingNote(false);
+                }
+              }}
+            >
+              Add sample delivery note
+            </button>
+          </section>
+        )}
+
       <section
         className={`${styles.drop} ${dragging ? styles.dragging : ""}`}
         aria-label="Attach evidence"
@@ -213,7 +250,17 @@ export function EvidencePanel({
           )}
         </span>
         <div>
-          <h2>Drop files here</h2>
+          <h2>{ownFiles ? "Try your own files" : "Drop files here"}</h2>
+          {ownFiles && (
+            <p>
+              Drop files here to test them with this demo. Only your browser
+              reads them.{" "}
+              <a className="underline" href="/app/#new">
+                Start a blank project
+              </a>{" "}
+              to keep your work.
+            </p>
+          )}
           <p id={hint}>
             PDF, DOCX, XLSX, CSV, TXT, JPG, PNG or WebP
             <br />
@@ -238,15 +285,18 @@ export function EvidencePanel({
           type="button"
           className="ws-btn"
           disabled={locked}
+          id="browse-evidence"
           aria-describedby={hint}
+          autoFocus={ownFiles}
           onClick={() => input.current?.click()}
         >
           Browse files
         </button>
       </section>
       <p className={styles.note}>
-        Files stay in this browser. Check suggested details against the
-        originals, including signatures and approvals.
+        {pack.id === "demo"
+          ? "Demo changes last until you reset, refresh or leave this page."
+          : "Files stay in this browser. Check suggested details against the originals, including signatures and approvals."}
         {pack.approvedAt && " Changing the evidence will clear approval."}
       </p>
       <div role="status" className={styles.status}>
@@ -273,7 +323,9 @@ export function EvidencePanel({
           key={doc.id}
           doc={doc}
           pack={pack}
-          initialDocumentId={initialDocumentId}
+          initialDocumentId={
+            pack.id === "demo" && !doc.verified ? openId : initialDocumentId
+          }
           open={openId === doc.id}
           busy={locked}
           getFile={getFile}
@@ -539,7 +591,10 @@ function DocumentCard({
               </div>
             ) : (
               <p className={styles.source}>
-                No text could be read. Enter the details from the original.
+                {pack.id === "demo" &&
+                ["hours", "variation", "contract"].includes(doc.id)
+                  ? "This fictional PDF was reviewed before the demo. Open the file to check the details."
+                  : "No text could be read. Enter the details from the original."}
               </p>
             )}
             <fieldset disabled={busy} className={styles.fields}>
@@ -646,13 +701,22 @@ function DocumentCard({
                 />
                 I’ve checked this file and its details.
               </label>
-              <button
-                type="submit"
-                className="ws-btn"
-                disabled={busy || !dirty}
-              >
-                Save details
-              </button>
+              {pack.id === "demo" &&
+              doc.type === "Delivery note" &&
+              doc.verified &&
+              !dirty ? (
+                <a className="ws-btn" href="#demo/review">
+                  Return to report
+                </a>
+              ) : (
+                <button
+                  type="submit"
+                  className="ws-btn"
+                  disabled={busy || !dirty}
+                >
+                  Save details
+                </button>
+              )}
             </div>
           </form>
         )}

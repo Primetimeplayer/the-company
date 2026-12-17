@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { WALKTHROUGH_URL } from "@/lib/config";
-import LandingPage from "./page";
+import LandingPage from "./about/page";
 
 afterEach(cleanup);
 

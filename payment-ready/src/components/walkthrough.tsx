@@ -4,10 +4,9 @@ import { useState } from "react";
 import {
   Check,
   CircleAlert,
-  FileCheck2,
   FileText,
-  FileSpreadsheet,
-  Image as Photo,
+  ClipboardCheck,
+  Clock3,
   FolderArchive,
   ShieldCheck,
 } from "lucide-react";
@@ -62,13 +61,13 @@ export function Walkthrough() {
                 <FileText /> Signed subcontract.pdf <Check />
               </li>
               <li>
-                <FileSpreadsheet /> Valuation 04.xlsx <Check />
+                <ClipboardCheck /> Variation VO-017.pdf <Check />
               </li>
               <li>
-                <Photo /> First fix.jpg <Check />
+                <Clock3 /> Timesheet TS-0320.pdf <Check />
               </li>
-              <li>
-                <FileCheck2 /> Insurance.pdf <Check />
+              <li className="example-warning">
+                <CircleAlert /> Delivery note missing
               </li>
             </ul>
           )}
@@ -92,7 +91,7 @@ export function Walkthrough() {
             <div className="tour-download">
               <FolderArchive size={48} />
               <h3>Westfield House · Pack 04.zip</h3>
-              <span>Application, checklist and 5 supporting files</span>
+              <span>Application, checklist and 4 supporting files</span>
               <b>
                 <ShieldCheck size={18} /> Reviewed and approved
               </b>

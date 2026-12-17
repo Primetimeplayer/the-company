@@ -1,11 +1,24 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Files, ListChecks, MessageSquare, Pencil } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import {
+  Files,
+  ListChecks,
+  MessageSquare,
+  Pencil,
+  Upload,
+  RotateCcw,
+} from "lucide-react";
 import { Brand } from "@/components/brand";
 import { formatDate } from "@/lib/dates";
 import { ProjectForm } from "./project-form";
 import { checkPack } from "./checks";
-import { deletePack, getFile, listPacks, savePack } from "./storage";
+import {
+  deletePack,
+  getFile,
+  listPacks,
+  savePack,
+  demoSnapshot,
+} from "./storage";
 import { EvidencePanel } from "./evidence";
 import { exampleProject, nextApplication, reopen } from "./application";
 import { Overview, PackStatus } from "./overview";
@@ -13,7 +26,9 @@ import { Report } from "./review";
 import { Feedback } from "./feedback";
 import type { Pack } from "./types";
 
-export function Workspace() {
+export function Workspace({ demo = false }: { demo?: boolean }) {
+  const originals = useRef<Record<string, Blob>>({});
+  const fileFor = async (id: string) => originals.current[id];
   const [packs, setPacks] = useState<Pack[]>();
   const [hash, setHash] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,16 +37,38 @@ export function Workspace() {
   useEffect(() => {
     function navigate() {
       setError("");
-      setHash(location.hash.slice(1));
+      const route = location.hash.slice(1);
+      setHash(
+        demo && !/^demo\/(review|edit|feedback|evidence)(\/|$)/.test(route)
+          ? "demo/review"
+          : route,
+      );
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     navigate();
     window.addEventListener("hashchange", navigate);
+    if (demo) {
+      let active = true;
+      demoSnapshot(exampleProject)
+        .then(({ pack, files }) => {
+          if (active) {
+            originals.current = files;
+            setPacks([pack]);
+          }
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        });
+      return () => {
+        active = false;
+        window.removeEventListener("hashchange", navigate);
+      };
+    }
     listPacks()
       .then(setPacks)
       .catch((e) => setError(e.message));
     return () => window.removeEventListener("hashchange", navigate);
-  }, []);
+  }, [demo]);
   const [id, tab, doc] = hash.split("/");
   const pack = packs?.find((item) => item.id === id);
   const review = pack && checkPack(pack);
@@ -57,6 +94,23 @@ export function Workspace() {
     action: string,
     files?: Record<string, Blob>,
   ) {
+    if (demo) {
+      const updated = { ...originals.current, ...files };
+      originals.current = Object.fromEntries(
+        data.documents.map((d) => [d.id, updated[d.id]]),
+      );
+      setPacks([
+        {
+          ...data,
+          revision: data.revision + 1,
+          history: [
+            { date: new Date().toISOString(), action },
+            ...data.history,
+          ],
+        },
+      ]);
+      return;
+    }
     const saved = await savePack(data, action, files);
     setPacks((current) => [
       saved,
@@ -84,16 +138,55 @@ export function Workspace() {
           <Brand />
           <nav className="ws-nav" aria-label="Workspace">
             <a
-              href="#packs"
+              href={demo ? "/app/" : "#packs"}
               aria-current={!pack && id !== "new" ? "page" : undefined}
             >
               My packs
             </a>
-            <a href="/sample/">Sample report</a>
+            {demo ? (
+              <a href="/about/">How it works</a>
+            ) : (
+              <a href="/">Live demo</a>
+            )}
           </nav>
         </div>
       </header>
       <main className="ws-wrap ws-main">
+        {demo && (
+          <div className="demo-strip">
+            <div className="demo-caption">
+              <strong>Live demo</strong>
+              <span>Brightline Electrical Ltd · Birmingham</span>
+            </div>
+            <div className="demo-actions">
+              <a
+                className="demo-reset"
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  history.replaceState(null, "", "/");
+                  window.location.reload();
+                }}
+              >
+                <RotateCcw aria-hidden size={16} /> Reset demo
+              </a>
+              <a
+                className="ws-btn"
+                href="#demo/evidence/upload"
+                aria-disabled={locked}
+                onClick={(event) => {
+                  if (doc === "upload") {
+                    event.preventDefault();
+                    document.getElementById("browse-evidence")?.click();
+                  }
+                }}
+              >
+                <Upload aria-hidden />
+                Try uploading my own files
+              </a>
+            </div>
+          </div>
+        )}
         {error && (
           <div role="alert" className="ws-error">
             {error}
@@ -165,7 +258,7 @@ export function Workspace() {
                   {...{ pack, busy }}
                   initialDocumentId={doc}
                   onProcessing={setProcessing}
-                  getFile={(file) => getFile(pack.id, file)}
+                  getFile={demo ? fileFor : (file) => getFile(pack.id, file)}
                   onSave={async (data, action, files) => {
                     setBusy(true);
                     try {
@@ -193,7 +286,11 @@ export function Workspace() {
             ) : tab === "feedback" ? (
               <Feedback key={id} {...{ pack, busy, save }} />
             ) : (
-              <Report key={id} {...{ pack, review, busy, save }} />
+              <Report
+                key={id}
+                {...{ pack, review, busy, save }}
+                demoFile={demo ? fileFor : undefined}
+              />
             )}
           </>
         ) : (
@@ -206,18 +303,15 @@ export function Workspace() {
                 setPacks((current) => current?.filter((p) => p.id !== row.id));
               });
             }}
-            onExample={() =>
-              run(async () => {
-                const { pack: example, files } = await exampleProject();
-                await store(example, "Loaded fictional example", files);
-                location.hash = example.id + "/evidence";
-              })
-            }
           />
         )}
       </main>
       <footer className="ws-wrap ws-footer">
-        <p>Saved in this browser only. Keep copies of your files.</p>
+        <p>
+          {demo
+            ? "Fictional project. Refresh to reset. Your files stay in this browser."
+            : "Saved in this browser only. Keep copies of your files."}
+        </p>
         <p>Checks do not guarantee payment or provide legal advice.</p>
       </footer>
     </div>

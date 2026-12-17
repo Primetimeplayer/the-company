@@ -1,7 +1,7 @@
 import type { Pack } from "./types";
 
 // Keep originals separate so opening the project list never loads their contents.
-function openDatabase(): Promise<IDBDatabase> {
+function openDatabase(name = "payment-ready"): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
       reject(
@@ -10,7 +10,7 @@ function openDatabase(): Promise<IDBDatabase> {
       return;
     }
 
-    const request = indexedDB.open("payment-ready", 1);
+    const request = indexedDB.open(name, 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore("packs", { keyPath: "id" });
       request.result.createObjectStore("files"); // [pack ID, document ID]
@@ -31,8 +31,9 @@ async function transact<T, R>(
   mode: IDBTransactionMode,
   read: (packs: IDBObjectStore, files: IDBObjectStore) => IDBRequest<T>,
   apply: (value: T, packs: IDBObjectStore, files: IDBObjectStore) => R,
+  database?: string,
 ): Promise<R> {
-  const db = await openDatabase();
+  const db = await openDatabase(database);
   try {
     return await new Promise<R>((resolve, reject) => {
       const tx = db.transaction(["packs", "files"], mode);
@@ -148,4 +149,28 @@ export function deletePack(pack: Pack): Promise<void> {
       packs.delete(pack.id);
     },
   );
+}
+
+// Cache only the pristine fictional starter. Temporary edits and user uploads
+// never enter this database. Changing the fixture version refreshes the cache.
+type Demo = { pack: Pack; files: Record<string, Blob> };
+export async function demoSnapshot(create: () => Promise<Demo>): Promise<Demo> {
+  const name = "payment-ready-demo";
+  const key = "westfield-v1";
+  const cached = await transact(
+    "readonly",
+    (_, files) => files.get(key),
+    (value: Demo | undefined) => value,
+    name,
+  ).catch(() => undefined);
+  if (cached) return cached;
+  const demo = await create();
+  // Browsers with site storage disabled can still run the in-memory demo.
+  await transact(
+    "readwrite",
+    (_, files) => files.put(demo, key),
+    () => undefined,
+    name,
+  ).catch(() => undefined);
+  return demo;
 }

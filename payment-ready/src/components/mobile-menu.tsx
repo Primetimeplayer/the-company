@@ -42,7 +42,7 @@ export function MobileMenu() {
           <a href="#how-it-works">How it works</a>
           <a href="#pricing">Pricing</a>
           <a href="#faq">FAQs</a>
-          <a href="/sample/">View sample report</a>
+          <a href="/">Try live demo</a>
           <a href={WALKTHROUGH_URL} target="_blank" rel="noopener noreferrer">
             Book a walkthrough
           </a>
