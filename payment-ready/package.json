@@ -1,25 +1,36 @@
 {
   "name": "payment-ready",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "predev": "node scripts/readers.mjs",
+    "prebuild": "node scripts/readers.mjs",
+    "build:site": "PAYMENT_READY_STATIC=1 npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@radix-ui/react-dialog": "^1.1.4",
     "@radix-ui/react-slot": "^1.1.1",
+    "@tesseract.js-data/eng": "^1.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "fflate": "^0.8.4",
     "lucide-react": "^0.469.0",
     "next": "^14.2.35",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^2.6.0",
+    "tesseract.js": "^6.0.1",
+    "tesseract.js-core": "^6.1.2"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",
@@ -28,6 +39,7 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "autoprefixer": "^10.4.20",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",

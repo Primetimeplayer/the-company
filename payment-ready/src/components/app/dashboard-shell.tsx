@@ -6,6 +6,7 @@ import { DashboardView, type DashboardViewProps } from "./dashboard-view";
 import { FooterDisclaimer } from "@/components/footer-disclaimer";
 
 export interface DashboardShellProps {
+  initiallyLoaded?: boolean;
   counts: Counts;
   header: ReactNode;
   dashboard: Omit<DashboardViewProps, "loaded" | "onSampleLoaded">;
@@ -15,8 +16,13 @@ export interface DashboardShellProps {
  * Owns the "sample project loaded" state so the sidebar and mobile nav can show
  * placeholder counts until the checks have actually been run.
  */
-export function DashboardShell({ counts, header, dashboard }: DashboardShellProps) {
-  const [loaded, setLoaded] = useState(false);
+export function DashboardShell({
+  counts,
+  header,
+  dashboard,
+  initiallyLoaded = false,
+}: DashboardShellProps) {
+  const [loaded, setLoaded] = useState(initiallyLoaded);
 
   return (
     <div className="mx-auto flex w-full max-w-[1560px]">
@@ -25,7 +31,10 @@ export function DashboardShell({ counts, header, dashboard }: DashboardShellProp
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav counts={loaded ? counts : null} />
 
-        <main className="flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+        <main
+          id="overview"
+          className="flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8"
+        >
           {header}
           <DashboardView
             {...dashboard}

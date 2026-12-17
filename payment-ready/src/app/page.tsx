@@ -1,208 +1,271 @@
-import Link from "next/link";
 import {
-  ArrowRight,
-  ClipboardCheck,
-  ListChecks,
-  Send,
+  Calculator,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  FileText,
+  FolderCheck,
+  Files,
   ShieldCheck,
-  UploadCloud,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { FooterDisclaimer } from "@/components/footer-disclaimer";
 import { MobileMenu } from "@/components/mobile-menu";
-import { Button } from "@/components/ui/button";
+import { Walkthrough } from "@/components/walkthrough";
 import { WALKTHROUGH_URL } from "@/lib/config";
+import "./home.css";
 
-const STEPS = [
+const benefits = [
   {
-    number: "01",
-    title: "Upload",
-    description:
-      "Add your valuation, variations, insurance certificates and site evidence in one place.",
-    Icon: UploadCloud,
+    icon: Calculator,
+    title: "Check the numbers",
+    detail: "Reconcile valuations, retention and previously certified amounts.",
   },
   {
-    number: "02",
-    title: "Check",
-    description:
-      "Payment Ready reconciles the figures against the subcontract and the client's own requirements.",
-    Icon: ListChecks,
+    icon: FolderCheck,
+    title: "Catch missing evidence",
+    detail: "Spot missing files, mismatched references and expired documents.",
   },
   {
-    number: "03",
-    title: "Submit with confidence",
-    description:
-      "Fix what is flagged, then submit knowing the dates that protect your payment.",
-    Icon: Send,
+    icon: Files,
+    title: "Build your payment pack",
+    detail:
+      "Download a checked PDF application and all your evidence in one ZIP.",
   },
 ];
+const plans = [
+  ["Starter", 39, "2 active projects", "5 payment packs a month"],
+  ["Professional", 99, "10 active projects", "25 payment packs a month"],
+  ["Business", 199, "Multiple team members", "75 payment packs a month"],
+];
+const questions = [
+  [
+    "Who is Payment Ready for?",
+    "UK subcontractors who prepare applications for payment, including electrical, roofing, plumbing and fit-out businesses. You can keep your existing accounts software and submit through your client’s usual channel.",
+  ],
+  [
+    "Which files can I use?",
+    "Add PDF, XLSX, DOCX, CSV and text files, or JPEG, PNG and WebP images. Each file can be up to 12 MB, with up to 50 MB per pack. Review suggested values against the originals, particularly on scans and complex spreadsheets.",
+  ],
+  [
+    "What gets checked?",
+    "Payment Ready checks the valuation against the original contract and approved variations, deducts retention and previous net certificates, and compares the result with your claim. It also checks the evidence you list, dates and references. You confirm signatures and the accuracy of the file contents.",
+  ],
+  [
+    "Where are my documents stored?",
+    "The pilot saves files and project data in this browser on this device. Anyone using the same browser profile can access them. Use a private device and keep your originals. Clearing browser data or closing a private browsing session can erase your work.",
+  ],
+  [
+    "Does it submit the application for me?",
+    "You review the checks and approve the pack yourself. Download the ZIP, then send it by email or upload it to your client’s portal. Payment Ready is a checking aid. It cannot guarantee acceptance, payment or legal compliance.",
+  ],
+];
+
+function Flag() {
+  return (
+    <svg width="22" height="15" viewBox="0 0 60 40" aria-hidden="true">
+      <clipPath id="flag">
+        <rect width="60" height="40" rx="4" />
+      </clipPath>
+      <g clipPath="url(#flag)">
+        <path fill="#143683" d="M0 0h60v40H0z" />
+        <path d="M0 0l60 40m0-40L0 40" stroke="#fff" strokeWidth="8" />
+        <path d="M0 0l60 40m0-40L0 40" stroke="#d12339" strokeWidth="3" />
+        <path d="M30 0v40M0 20h60" stroke="white" strokeWidth="14" />
+        <path d="M30 0v40M0 20h60" stroke="#d12339" strokeWidth="8" />
+      </g>
+    </svg>
+  );
+}
+
+function ReadinessPreview() {
+  return (
+    <figure
+      className="readiness-preview"
+      aria-label="Example showing eight out of ten checks passed"
+    >
+      <figcaption>
+        <div className="score-gauge">
+          <b>
+            8<span>/10</span>
+          </b>
+        </div>
+        <div>
+          <h2>Readiness report</h2>
+          <p>8 of 10 checks passed</p>
+        </div>
+      </figcaption>
+      <ul>
+        {[
+          "Contract value verified",
+          "Variations approved",
+          "Timesheets attached",
+        ].map((label) => (
+          <li key={label}>
+            <CircleCheck />
+            {label}
+          </li>
+        ))}
+        <li>
+          <CircleAlert />
+          Signed delivery note<span>Missing</span>
+        </li>
+      </ul>
+    </figure>
+  );
+}
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <div className="landing">
+      <header className="home-header">
+        <div className="home-wrap">
           <Brand />
-          <nav
-            aria-label="Main"
-            className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex"
-          >
-            <a
-              href="#product"
-              className="rounded transition hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Product
-            </a>
-            <a
-              href="#how-it-works"
-              className="rounded transition hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              How it works
-            </a>
-            <a
-              href="#pricing"
-              className="rounded transition hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Pricing
-            </a>
+          <nav aria-label="Main" className="home-nav">
+            <a href="#product">Product</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQs</a>
           </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="h-9 px-4">
-              <Link href="/app">
-                Try the demo
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </Button>
+          <div className="home-actions">
+            <a
+              className="book"
+              href={WALKTHROUGH_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Book a walkthrough
+            </a>
+            <a className="home-btn small" href="/app/">
+              Open workspace
+            </a>
             <MobileMenu />
           </div>
         </div>
       </header>
-
-      <main className="flex-1">
+      <main>
+        <section className="hero">
+          <img
+            alt=""
+            src="/site.webp"
+            fetchPriority="high"
+            className="hero-picture"
+          />
+          <div className="home-wrap hero-grid">
+            <div className="hero-content">
+              <div className="trade-badge">
+                <Flag />
+                Built for UK subcontractors
+              </div>
+              <h1>
+                Get your payment
+                <br />
+                application right
+                <br />
+                <span>first time.</span>
+              </h1>
+              <p>
+                Check your figures, catch missing evidence and build a complete
+                payment pack before you submit.
+              </p>
+              <div className="hero-buttons">
+                <a className="home-btn" href="/app/#new">
+                  Start a payment pack
+                </a>
+                <a className="home-btn outline" href="/sample/">
+                  <FileText size={19} />
+                  View sample report
+                </a>
+              </div>
+              <div className="pilot-note">
+                <ShieldCheck size={17} />
+                Free to try
+                <span aria-hidden />
+                No card required
+              </div>
+            </div>
+            <ReadinessPreview />
+          </div>
+        </section>
         <section
           id="product"
-          className="relative overflow-hidden border-b border-border/80"
+          className="home-wrap benefits"
+          aria-label="What Payment Ready checks"
         >
-          <div
-            className="pointer-events-none absolute inset-0 bg-grid bg-grid-fade opacity-80"
-            aria-hidden
-          />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-white via-white/40 to-transparent" aria-hidden />
-
-          <div className="relative mx-auto w-full max-w-4xl px-5 pb-20 pt-16 text-center sm:px-8 sm:pb-24 sm:pt-24">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[12px] font-medium text-slate-600 shadow-sm backdrop-blur">
-              <ShieldCheck className="h-3.5 w-3.5 text-brand-from" aria-hidden />
-              Built for UK subcontractors
-            </span>
-
-            <h1 className="text-balance mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-ink sm:text-5xl lg:text-6xl">
-              Catch payment application errors before your client does.
-            </h1>
-
-            <p className="text-balance mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">
-              Upload your valuation, variations and evidence. Payment Ready checks
-              the figures, flags what&apos;s missing and tracks your payment
-              deadlines.
-            </p>
-
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" className="w-full sm:w-auto">
-                <Link href="/app">
-                  Try the sample project
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="w-full sm:w-auto"
-              >
-                <a
-                  href={WALKTHROUGH_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Book a walkthrough
-                </a>
-              </Button>
-            </div>
-
-            <div className="mx-auto mt-12 flex max-w-xl items-center justify-center gap-2 text-xs text-slate-500">
-              <ClipboardCheck className="h-4 w-4 text-slate-400" aria-hidden />
-              No sign-up. Nothing to install. Sample data only.
-            </div>
+          {benefits.map(({ icon: Icon, title, detail }) => (
+            <article key={title}>
+              <div>
+                <Icon size={25} strokeWidth={1.85} />
+              </div>
+              <section>
+                <h2>{title}</h2>
+                <p>{detail}</p>
+              </section>
+            </article>
+          ))}
+        </section>
+        <section className="home-section tour" id="how-it-works">
+          <div className="home-wrap">
+            <Walkthrough />
           </div>
         </section>
-
-        <section
-          id="how-it-works"
-          className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
-        >
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-from">
-              How it works
-            </p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
-              Three steps from valuation to application
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-              The same checks a commercial manager would make, run in seconds
-              before the application leaves your inbox.
-            </p>
-          </div>
-
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {STEPS.map(({ number, title, description, Icon }) => (
-              <li
-                key={number}
-                className="group relative rounded-xl border border-border bg-white p-6 shadow-card transition hover:border-slate-300"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 text-brand-indigo ring-1 ring-inset ring-indigo-100">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-slate-400">
-                    {number}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-[15px] font-semibold text-slate-900">
-                  {title}
-                </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
-                  {description}
+        <section className="home-section home-wrap pricing" id="pricing">
+          <h2>Pilot pricing</h2>
+          <p>
+            Try the workspace for free. These are proposed monthly plans for the
+            full service. No subscription starts today.
+          </p>
+          <div>
+            {plans.map(([name, price, projects, packs]) => (
+              <article key={name}>
+                <h3>{name}</h3>
+                <p>
+                  <strong>£{price}</strong> / month
                 </p>
-              </li>
+                <span>
+                  <Check />
+                  {projects}
+                </span>
+                <span>
+                  <Check />
+                  {packs}
+                </span>
+              </article>
             ))}
-          </ol>
+          </div>
+          <a
+            className="home-btn"
+            href={WALKTHROUGH_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Book a walkthrough
+          </a>
         </section>
-
-        <section id="pricing" className="border-t border-border/80 bg-[#F8F9FB]">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 py-12 sm:px-8 md:flex-row md:items-center">
+        <section className="home-section faq" id="faq">
+          <div className="home-wrap">
+            <h2>Frequently asked questions</h2>
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-brand-ink">
-                Pricing
-              </h2>
-              <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-600">
-                This is a working demo with sample data. Pilot pricing is agreed
-                per contracting business — book a walkthrough to talk it through.
-              </p>
+              {questions.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <ChevronDown size={20} />
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
             </div>
-            <Button asChild variant="outline" className="shrink-0">
-              <a
-                href={WALKTHROUGH_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Book a walkthrough
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-            </Button>
           </div>
         </section>
       </main>
-
-      <FooterDisclaimer className="bg-white" />
+      <footer className="home-wrap">
+        <Brand />
+        <p>
+          Payment Ready helps check applications. It does not guarantee payment
+          or provide legal advice.
+        </p>
+      </footer>
     </div>
   );
 }
