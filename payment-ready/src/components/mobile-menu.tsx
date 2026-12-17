@@ -1,62 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-
-const LINKS = [
-  { label: "Product", href: "#product" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Pricing", href: "#pricing" },
-];
+import { WALKTHROUGH_URL } from "@/lib/config";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
-
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function close(e: MouseEvent) {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        root.current?.querySelector("button")?.focus();
+      }
+    }
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
   return (
-    <div className="relative md:hidden">
+    <div ref={root} className="mobile-nav">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : "Open menu"}
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        onClick={() => setOpen(!open)}
       >
-        {open ? (
-          <X className="h-4 w-4" aria-hidden />
-        ) : (
-          <Menu className="h-4 w-4" aria-hidden />
-        )}
+        {open ? <X /> : <Menu />}
       </button>
-
       {open && (
-        <div
-          id="mobile-nav"
-          className="absolute right-0 top-11 z-40 w-56 rounded-xl border border-border bg-white p-2 shadow-lg"
-        >
-          <ul className="flex flex-col">
-            {LINKS.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li className="mt-1 border-t border-border pt-1">
-              <a
-                href="/app"
-                onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-indigo transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Try the demo →
-              </a>
-            </li>
-          </ul>
-        </div>
+        <nav id="mobile-nav" aria-label="Mobile" onClick={() => setOpen(false)}>
+          <a href="#product">Product</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQs</a>
+          <a href="/">Try live demo</a>
+          <a href={WALKTHROUGH_URL} target="_blank" rel="noopener noreferrer">
+            Book a walkthrough
+          </a>
+          <a href="/app/">Open workspace</a>
+        </nav>
       )}
     </div>
   );

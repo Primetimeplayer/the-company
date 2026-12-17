@@ -37,9 +37,9 @@ const config: Config = {
         },
         brand: {
           ink: "#0B1030",
-          indigo: "#2E2A8F",
-          from: "#4F46E5",
-          to: "#8B5CF6",
+          indigo: "#284be8",
+          from: "#284be8",
+          to: "#2543ce",
         },
         status: {
           pass: "#DCFCE7",
@@ -64,7 +64,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "Inter",
+          "Inter Variable",
           "Plus Jakarta Sans",
           "ui-sans-serif",
           "system-ui",

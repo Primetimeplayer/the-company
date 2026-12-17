@@ -41,9 +41,11 @@ export function DashboardView({
 }: DashboardViewProps) {
   return (
     <>
-      <div className="mt-5">
-        <UploadDropzone onSampleLoaded={onSampleLoaded} />
-      </div>
+      {!loaded && (
+        <div className="mt-5">
+          <UploadDropzone onSampleLoaded={onSampleLoaded} />
+        </div>
+      )}
 
       {loaded ? (
         <>
@@ -72,6 +74,23 @@ export function DashboardView({
               />
             </div>
           </div>
+          <section
+            id="evidence"
+            className="mt-6 rounded-xl border bg-white p-6"
+          >
+            <h2 className="font-semibold">Evidence index</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              These filenames illustrate the supporting records for this
+              fictional application.
+            </p>
+            <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              {props.evidenceDocs.map((d) => (
+                <li className="break-all" key={d.id}>
+                  {d.fileName}
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       ) : (
         <Card className="mt-5 border-dashed p-10 text-center">
@@ -83,8 +102,8 @@ export function DashboardView({
               No application loaded yet
             </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
-              Load the sample project to see the readiness report, the checks that
-              fail and the contractual payment dates.
+              Load the sample project to see the readiness report, the checks
+              that fail and the contractual payment dates.
             </p>
             <Button
               type="button"

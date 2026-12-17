@@ -8,7 +8,7 @@
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 242 55% 36%;
+    --primary: 229 81% 53%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 14% 96%;
     --secondary-foreground: 222 47% 11%;
@@ -20,7 +20,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 242 55% 36%;
+    --ring: 229 81% 53%;
     --radius: 0.75rem;
   }
 
@@ -68,5 +68,63 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+:root {
+  --ink: #101d35;
+  --blue: #284be8;
+  --line: #dfe3eb;
+  --grey: #53627a;
+  --display: "Manrope Variable", "Inter Variable", sans-serif;
+}
+body {
+  color: var(--ink);
+  font-family: "Inter Variable", Arial, sans-serif;
+  letter-spacing: -0.014em;
+}
+::selection {
+  background: #dce7ff;
+  color: #14309c;
+}
+:focus-visible {
+  outline: 3px solid #688afb;
+  outline-offset: 3px;
+}
+.pr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  line-height: 1;
+  font-family: var(--display);
+  font-size: 1.415rem;
+  font-weight: 840;
+  letter-spacing: -0.055em;
+  color: #0c1a31;
+}
+.pr-brand img {
+  width: 37px;
+  height: 37px;
+}
+@media (max-width: 600px) {
+  .pr-brand {
+    gap: 5px;
+    font-size: 1.1875rem;
+  }
+  .pr-brand img {
+    width: 31px;
+    height: 31px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::after,
+  *::before {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
