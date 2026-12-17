@@ -184,7 +184,7 @@ export function Report({
           )}
           {approved && (
             <p className="ws-info">
-              Approved by {pack.approvedBy} on {timeLabel(pack.approvedAt!)}.
+              Approved by {pack.approvedBy} on {timeLabel(pack.approvedAt!)}.{" "}
               {demoFile
                 ? "Download the fictional pack to see what the client would receive."
                 : "Download and submit through your client’s usual channel."}
